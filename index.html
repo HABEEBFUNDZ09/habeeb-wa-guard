@@ -1,10 +1,789 @@
-head>
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>HABEEB WA GUARD v1.1</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#090b18">
+<meta name="description" content="KING HABEEB Account Security and Protection Dashboard">
+<title>KING HABEEB | Security Center</title>
+
 <style>
+:root{
+ --bg:#090b18;
+ --panel:#11172a;
+ --panel2:#171f36;
+ --border:#283451;
+ --text:#f4f5ff;
+ --muted:#9ba8c4;
+ --purple:#895cff;
+ --blue:#398bff;
+ --green:#35d69b;
+ --red:#ff647c;
+}
 *{box-sizing:border-box}
-body{margin:0;padding:20px;background:#080b14;color:#fff;font-family:Arial,sans-serif}
-header{text-align:center;padding:25px 5px}
-h1{color:#a78bfa}
-.sub{color:#9
+body{
+ margin:0;background:var(--bg);color:var(--text);
+ font-family:Arial,sans-serif;min-height:100vh;
+}
+button,input,textarea{font:inherit}
+button{cursor:pointer}
+header{
+ padding:20px 5%;display:flex;align-items:center;
+ justify-content:space-between;border-bottom:1px solid var(--border);
+ position:sticky;top:0;background:#090b18ee;z-index:5;
+}
+.logo{font-size:19px;font-weight:900;color:#a98cff}
+.logo small{display:block;font-size:10px;color:var(--muted);margin-top:4px}
+.container{width:min(1050px,94%);margin:25px auto}
+.card{
+ background:var(--panel);border:1px solid var(--border);
+ border-radius:16px;padding:20px;margin-bottom:17px;
+}
+h1{font-size:27px;margin:0 0 9px}
+h2{font-size:17px;margin:0 0 15px}
+p{line-height:1.55}
+.muted{color:var(--muted);font-size:13px}
+.status{color:var(--green);font-weight:bold}
+.grid{
+ display:grid;grid-template-columns:repeat(3,1fr);gap:13px;
+}
+.stat{
+ background:var(--panel2);border:1px solid var(--border);
+ border-radius:12px;padding:17px;
+}
+.stat strong{display:block;font-size:25px;margin:10px 0}
+input,textarea{
+ width:100%;background:#090f20;color:white;
+ border:1px solid var(--border);padding:13px;
+ border-radius:9px;margin:7px 0 13px;outline:none;
+}
+input:focus,textarea:focus{border-color:var(--purple)}
+textarea{resize:vertical;min-height:90px}
+button{
+ border:0;border-radius:9px;padding:12px 16px;
+ background:linear-gradient(100deg,var(--purple),var(--blue));
+ color:white;font-weight:bold;
+}
+button.secondary{background:var(--panel2);border:1px solid var(--border)}
+button.danger{background:#6c2435}
+button:disabled{opacity:.5;cursor:not-allowed}
+.actions{display:flex;gap:9px;flex-wrap:wrap}
+.full{width:100%}
+.hidden{display:none!important}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}
+.tab{background:var(--panel2);border:1px solid var(--border)}
+.tab.active{background:var(--purple)}
+.check{
+ display:flex;gap:12px;align-items:flex-start;
+ padding:14px 0;border-bottom:1px solid var(--border);
+}
+.check input{width:19px;height:19px;margin:0;accent-color:var(--purple)}
+.check label{flex:1;font-size:14px;line-height:1.5}
+.log{
+ border-bottom:1px solid var(--border);
+ padding:13px 0;overflow-wrap:anywhere;
+}
+.badge{
+ display:inline-block;padding:5px 9px;border-radius:20px;
+ background:#193b36;color:#68e7b7;font-size:11px;
+}
+.error{color:var(--red);font-size:13px}
+.success{color:var(--green);font-size:13px}
+footer{text-align:center;padding:30px;color:var(--muted);font-size:12px}
+a{color:#ae9aff}
+#notice{margin-top:12px;font-size:13px;overflow-wrap:anywhere}
+@media(max-width:650px){
+ .grid{grid-template-columns:1fr}
+ header{padding:15px 4%}
+ h1{font-size:23px}
+ .card{padding:16px}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+ <div class="logo">
+  KING HABEEB
+  <small>ACCOUNT SECURITY CENTER v1.0</small>
+ </div>
+ <span class="badge" id="connection">Connecting...</span>
+</header>
+
+<div class="container">
+
+<!-- AUTHENTICATION -->
+<section id="authSection" class="card">
+ <h1>Welcome</h1>
+ <p class="muted">Sign in to your personal security dashboard.</p>
+
+ <label>Email address</label>
+ <input id="email" type="email" autocomplete="email"
+ placeholder="Enter your email">
+
+ <label>Password</label>
+ <input id="password" type="password"
+ autocomplete="current-password" placeholder="Enter password">
+
+ <div class="actions">
+  <button id="loginBtn">Login</button>
+  <button id="registerBtn" class="secondary">Register</button>
+ </div>
+
+ <p><a href="#" id="forgotBtn">Forgot password?</a></p>
+ <div id="authMessage" aria-live="polite"></div>
+</section>
+
+<!-- PASSWORD RECOVERY -->
+<section id="recoverySection" class="card hidden">
+ <h2>Reset your password</h2>
+ <p class="muted">Enter your email to receive a password recovery link.</p>
+ <input id="recoveryEmail" type="email" placeholder="Your email">
+ <button id="sendRecovery">Send recovery email</button>
+
+ <div id="recoveryMessage"></div>
+
+ <div id="newPasswordArea" class="hidden">
+  <h2>Create a new password</h2>
+  <input id="newPassword" type="password"
+   autocomplete="new-password" placeholder="New password">
+  <button id="savePassword">Update password</button>
+ </div>
+</section>
+
+<!-- MAIN DASHBOARD -->
+<main id="dashboard" class="hidden">
+
+ <section class="card">
+  <h1>Security Dashboard</h1>
+  <p class="muted">Your personal account-security control center.</p>
+  <p class="status">● Dashboard active</p>
+  <p class="muted">Logged in as: <span id="userEmail"></span></p>
+ </section>
+
+ <div class="grid">
+  <div class="stat">
+   <span class="muted">Completed checks</span>
+   <strong id="completedCount">0</strong>
+   <span class="muted">Security checklist</span>
+  </div>
+  <div class="stat">
+   <span class="muted">Remaining checks</span>
+   <strong id="remainingCount">0</strong>
+   <span class="muted">Items to review</span>
+  </div>
+  <div class="stat">
+   <span class="muted">Saved activities</span>
+   <strong id="activityCount">0</strong>
+   <span class="muted">Recent records</span>
+  </div>
+ </div>
+
+ <nav class="tabs">
+  <button class="tab active" data-page="overview">Overview</button>
+  <button class="tab" data-page="checklist">Protection</button>
+  <button class="tab" data-page="activity">Activity</button>
+  <button class="tab" data-page="settings">Settings</button>
+ </nav>
+
+ <!-- OVERVIEW -->
+ <section id="overviewPage" class="page">
+  <div class="card">
+   <h2>Account security overview</h2>
+   <p class="muted">
+    Complete the checks below to improve your account security.
+    This dashboard does not access WhatsApp's internal enforcement
+    or determine whether your account will be banned.
+   </p>
+   <div id="progressText">0% completed</div>
+   <div style="height:9px;background:#27314b;border-radius:20px;margin-top:12px;overflow:hidden">
+    <div id="progressBar"
+     style="height:100%;width:0%;background:linear-gradient(90deg,#895cff,#398bff)">
+    </div>
+   </div>
+  </div>
+
+  <div class="card">
+   <h2>Important security advice</h2>
+   <p class="muted">• Never share your WhatsApp verification code.</p>
+   <p class="muted">• Enable two-step verification.</p>
+   <p class="muted">• Review linked devices regularly.</p>
+   <p class="muted">• Avoid unofficial WhatsApp applications.</p>
+   <p class="muted">• Do not send unwanted bulk messages.</p>
+  </div>
+ </section>
+
+ <!-- CHECKLIST -->
+ <section id="checklistPage" class="page hidden">
+  <div class="card">
+   <h2>Protection checklist</h2>
+   <p class="muted">Tick an item after you have actually completed it.</p>
+   <div id="checklist"></div>
+   <p id="checkMessage" aria-live="polite"></p>
+  </div>
+ </section>
+
+ <!-- ACTIVITY -->
+ <section id="activityPage" class="page hidden">
+  <div class="card">
+   <h2>Security activity history</h2>
+   <p class="muted">Record suspicious activity or security actions.</p>
+
+   <label>Activity description</label>
+   <textarea id="activityDescription"
+    maxlength="1000" placeholder="Describe the security event..."></textarea>
+
+   <button id="saveActivity">Save activity</button>
+   <p id="activityMessage"></p>
+  </div>
+
+  <div class="card">
+   <h2>Recent activity</h2>
+   <div id="activityList"></div>
+  </div>
+ </section>
+
+ <!-- SETTINGS -->
+ <section id="settingsPage" class="page hidden">
+  <div class="card">
+   <h2>Account settings</h2>
+   <p class="muted">Your authenticated account email:</p>
+   <p id="settingsEmail"></p>
+   <button id="logoutBtn" class="danger">Logout</button>
+  </div>
+
+  <div class="card">
+   <h2>About this system</h2>
+   <p class="muted">
+    KING HABEEB ANTI-BAN PROTECTION is an independent account
+    security checklist and activity tracker. It is not affiliated
+    with WhatsApp or Meta.
+   </p>
+   <p class="muted">Version 1.0</p>
+  </div>
+ </section>
+
+</main>
+
+</div>
+
+<footer>
+ KING HABEEB SECURITY SYSTEM · v1.0<br>
+ Protect your account. Protect your information.
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script>
+"use strict";
+
+/* ==================================
+   1. SUPABASE CONFIGURATION
+================================== */
+
+const SUPABASE_URL = "YOUR_PROJECT_URL"https://bkcmbwnppeslkriyehcp.supabase.co/rest/v1/;
+const SUPABASE_KEY = "YOUR_PUBLISHABLE_KEY"sb_publishable_A0G_q4kk1gjFyMHfve7fVA_W5dDsF3I;
+
+const connection = document.getElementById("connection");
+
+if (
+ !window.supabase ||
+ !SUPABASE_URL.startsWith("https://") ||
+ SUPABASE_KEY.length < 10
+) {
+ connection.textContent = "Configuration required";
+ throw new Error("Configure Supabase URL and publishable key.");
+}
+
+const db = window.supabase.createClient(
+ SUPABASE_URL,
+ SUPABASE_KEY
+);
+
+/* ==================================
+   2. ELEMENT HELPERS
+================================== */
+
+const $ = id => document.getElementById(id);
+
+let currentUser = null;
+let checks = [];
+let activities = [];
+let busy = false;
+
+function message(id,text,type="error"){
+ const el=$(id);
+ el.textContent=text;
+ el.className=type;
+}
+
+function show(element){
+ $(element).classList.remove("hidden");
+}
+
+function hide(element){
+ $(element).classList.add("hidden");
+}
+
+function setBusy(button,state){
+ button.disabled=state;
+}
+
+/* ==================================
+   3. AUTHENTICATION
+================================== */
+
+async function register(){
+ const email=$("email").value.trim();
+ const password=$("password").value;
+
+ if(!email || password.length<8){
+  message("authMessage","Enter a valid email and password of at least 8 characters.");
+  return;
+ }
+
+ const btn=$("registerBtn");
+ setBusy(btn,true);
+
+ try{
+  const {data,error}=await db.auth.signUp({
+   email,password,
+   options:{
+    emailRedirectTo:location.origin+location.pathname
+   }
+  });
+
+  if(error) throw error;
+
+  message(
+   "authMessage",
+   data.session
+    ? "Registration successful."
+    : "Registration submitted. Check your email for confirmation.",
+   "success"
+  );
+
+ }catch(e){
+  message("authMessage",e.message);
+ }finally{
+  setBusy(btn,false);
+ }
+}
+
+async function login(){
+ const email=$("email").value.trim();
+ const password=$("password").value;
+
+ if(!email || !password){
+  message("authMessage","Enter your email and password.");
+  return;
+ }
+
+ const btn=$("loginBtn");
+ setBusy(btn,true);
+
+ try{
+  const {error}=await db.auth.signInWithPassword({
+   email,password
+  });
+
+  if(error) throw error;
+
+ }catch(e){
+  message("authMessage",e.message);
+ }finally{
+  setBusy(btn,false);
+ }
+}
+
+async function logout(){
+ await db.auth.signOut();
+ currentUser=null;
+ location.reload();
+}
+
+/* ==================================
+   4. PASSWORD RECOVERY
+================================== */
+
+async function sendRecovery(){
+ const email=$("recoveryEmail").value.trim();
+
+ if(!email){
+  message("recoveryMessage","Enter your email.");
+  return;
+ }
+
+ try{
+  const {error}=await db.auth.resetPasswordForEmail(email,{
+   redirectTo:location.origin+location.pathname
+  });
+
+  if(error) throw error;
+
+  message(
+   "recoveryMessage",
+   "If the address is registered, a recovery email will be sent.",
+   "success"
+  );
+
+ }catch(e){
+  message("recoveryMessage",e.message);
+ }
+}
+
+async function updatePassword(){
+ const password=$("newPassword").value;
+
+ if(password.length<8){
+  message("recoveryMessage","Password must contain at least 8 characters.");
+  return;
+ }
+
+ try{
+  const {error}=await db.auth.updateUser({password});
+
+  if(error) throw error;
+
+  message("recoveryMessage","Password updated successfully.","success");
+  $("newPassword").value="";
+
+ }catch(e){
+  message("recoveryMessage",e.message);
+ }
+}
+
+/* ==================================
+   5. SECURITY CHECKLIST
+================================== */
+
+const checklistItems=[
+ "Enable WhatsApp two-step verification",
+ "Secure your recovery email",
+ "Review WhatsApp linked devices",
+ "Never share verification codes",
+ "Use the official WhatsApp application",
+ "Avoid unsolicited bulk messages",
+ "Keep your phone and apps updated",
+ "Secure your email account"
+];
+
+async function loadChecks(){
+ const {data,error}=await db
+  .from("protection_checks")
+  .select("*")
+  .eq("user_id",currentUser.id);
+
+ if(error) throw error;
+
+ let existing=data||[];
+
+ for(const name of checklistItems){
+  if(!existing.some(x=>x.check_name===name)){
+   const {error:insertError}=await db
+    .from("protection_checks")
+    .insert({
+     user_id:currentUser.id,
+     check_name:name,
+     is_completed:false
+    });
+
+   if(insertError) throw insertError;
+  }
+ }
+
+ const {data:rows,error:readError}=await db
+  .from("protection_checks")
+  .select("*")
+  .eq("user_id",currentUser.id);
+
+ if(readError) throw readError;
+
+ checks=rows||[];
+ renderChecks();
+}
+
+function renderChecks(){
+ const area=$("checklist");
+ area.replaceChildren();
+
+ checklistItems.forEach(name=>{
+  const item=checks.find(x=>x.check_name===name);
+  if(!item)return;
+
+  const wrapper=document.createElement("div");
+  wrapper.className="check";
+
+  const input=document.createElement("input");
+  input.type="checkbox";
+  input.checked=!!item.is_completed;
+  input.id="check-"+item.id;
+
+  const label=document.createElement("label");
+  label.htmlFor=input.id;
+  label.textContent=name;
+
+  input.addEventListener("change",()=>updateCheck(item,input));
+
+  wrapper.append(input,label);
+  area.append(wrapper);
+ });
+
+ updateStats();
+}
+
+async function updateCheck(item,input){
+ input.disabled=true;
+
+ try{
+  const {error}=await db
+   .from("protection_checks")
+   .update({is_completed:input.checked})
+   .eq("id",item.id)
+   .eq("user_id",currentUser.id);
+
+  if(error) throw error;
+
+  item.is_completed=input.checked;
+  message("checkMessage","Checklist updated.","success");
+  updateStats();
+
+ }catch(e){
+  input.checked=!input.checked;
+  message("checkMessage",e.message);
+ }finally{
+  input.disabled=false;
+ }
+}
+
+/* ==================================
+   6. ACTIVITY LOGS
+================================== */
+
+async function saveActivity(){
+ const description=$("activityDescription").value.trim();
+
+ if(!description){
+  message("activityMessage","Enter an activity description.");
+  return;
+ }
+
+ const btn=$("saveActivity");
+ setBusy(btn,true);
+
+ try{
+  const {error}=await db
+   .from("security_logs")
+   .insert({
+    user_id:currentUser.id,
+    event_type:"Manual security note",
+    description
+   });
+
+  if(error) throw error;
+
+  $("activityDescription").value="";
+  message("activityMessage","Activity saved successfully.","success");
+
+  await loadActivities();
+
+ }catch(e){
+  message("activityMessage",e.message);
+ }finally{
+  setBusy(btn,false);
+ }
+}
+
+async function loadActivities(){
+ const {data,error}=await db
+  .from("security_logs")
+  .select("id,event_type,description,created_at")
+  .eq("user_id",currentUser.id)
+  .order("created_at",{ascending:false})
+  .limit(50);
+
+ if(error) throw error;
+
+ activities=data||[];
+ renderActivities();
+ updateStats();
+}
+
+function renderActivities(){
+ const area=$("activityList");
+ area.replaceChildren();
+
+ if(!activities.length){
+  const p=document.createElement("p");
+  p.className="muted";
+  p.textContent="No activities recorded yet.";
+  area.append(p);
+  return;
+ }
+
+ activities.forEach(log=>{
+  const div=document.createElement("div");
+  div.className="log";
+
+  const title=document.createElement("strong");
+  title.textContent=log.event_type;
+
+  const description=document.createElement("p");
+  description.className="muted";
+  description.textContent=log.description||"";
+
+  const date=document.createElement("small");
+  date.className="muted";
+
+  const parsed=new Date(log.created_at);
+  date.textContent=Number.isNaN(parsed.getTime())
+   ? ""
+   : parsed.toLocaleString();
+
+  div.append(title,description,date);
+  area.append(div);
+ });
+}
+
+/* ==================================
+   7. DASHBOARD STATISTICS
+================================== */
+
+function updateStats(){
+ const total=checklistItems.length;
+ const completed=checks.filter(x=>x.is_completed).length;
+ const remaining=total-completed;
+ const percent=total?Math.round(completed/total*100):0;
+
+ $("completedCount").textContent=completed;
+ $("remainingCount").textContent=remaining;
+ $("activityCount").textContent=activities.length;
+
+ $("progressText").textContent=percent+"% completed";
+ $("progressBar").style.width=percent+"%";
+}
+
+/* ==================================
+   8. PAGE NAVIGATION
+================================== */
+
+function navigate(page){
+ document.querySelectorAll(".page").forEach(el=>{
+  el.classList.add("hidden");
+ });
+
+ document.querySelectorAll(".tab").forEach(el=>{
+  el.classList.toggle("active",el.dataset.page===page);
+ });
+
+ $(page+"Page").classList.remove("hidden");
+}
+
+document.querySelectorAll(".tab").forEach(btn=>{
+ btn.addEventListener("click",()=>{
+  navigate(btn.dataset.page);
+ });
+});
+
+/* ==================================
+   9. DASHBOARD INITIALIZATION
+================================== */
+
+async function showDashboard(user){
+ currentUser=user;
+
+ hide("authSection");
+ hide("recoverySection");
+ show("dashboard");
+
+ $("userEmail").textContent=user.email||"Account";
+ $("settingsEmail").textContent=user.email||"Account";
+
+ connection.textContent="Connected";
+ connection.style.color="#35d69b";
+
+ try{
+  await loadChecks();
+  await loadActivities();
+ }catch(e){
+  console.error(e);
+  alert("Dashboard loading error: "+e.message);
+ }
+}
+
+/* ==================================
+   10. EVENT LISTENERS
+================================== */
+
+$("loginBtn").addEventListener("click",login);
+$("registerBtn").addEventListener("click",register);
+$("forgotBtn").addEventListener("click",()=>{
+ hide("authSection");
+ show("recoverySection");
+ $("recoveryEmail").value=$("email").value;
+});
+$("sendRecovery").addEventListener("click",sendRecovery);
+$("savePassword").addEventListener("click",updatePassword);
+$("saveActivity").addEventListener("click",saveActivity);
+$("logoutBtn").addEventListener("click",logout);
+
+/* ==================================
+   11. SESSION MANAGEMENT
+================================== */
+
+db.auth.onAuthStateChange((event,session)=>{
+ if(session?.user){
+  setTimeout(()=>{
+   if(currentUser?.id!==session.user.id){
+    showDashboard(session.user);
+   }
+  },0);
+ }else{
+  currentUser=null;
+  hide("dashboard");
+  show("authSection");
+  connection.textContent="Not signed in";
+ }
+});
+
+/* ==================================
+   12. INITIAL SESSION CHECK
+================================== */
+
+async function initialize(){
+ try{
+  const {data,error}=await db.auth.getSession();
+
+  if(error) throw error;
+
+  if(data.session){
+   await showDashboard(data.session.user);
+  }else{
+   connection.textContent="Ready";
+  }
+
+  // Handle recovery links after returning from email
+  if(window.location.hash.includes("type=recovery")){
+   hide("authSection");
+   show("recoverySection");
+   show("newPasswordArea");
+   message(
+    "recoveryMessage",
+    "Enter your new password below.",
+    "success"
+   );
+  }
+
+ }catch(e){
+  connection.textContent="Connection error";
+  console.error(e);
+ }
+}
+
+initialize();
+
+</script>
+</body>
+</html>
